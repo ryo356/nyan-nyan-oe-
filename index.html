@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>似てる曲さがし｜Deep Sea Rec 🪼</title>
+  <meta name="description" content="「曲名 - アーティスト」を入れるだけで、似てる曲をゆるレコメンド。YouTubeで聴けるリンク付き。" />
+
+  <!-- OGP -->
+  <meta property="og:title" content="似てる曲さがし｜Deep Sea Rec 🪼" />
+  <meta property="og:description" content="「曲名 - アーティスト」を入れるだけ。似てる曲をゆるレコメンドしてYouTubeで聴ける。" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="" />
+
+  <style>
+    :root{
+      --bg0:#020711;
+      --bg1:#041a2b;
+      --bg2:#061f3a;
+      --card:rgba(255,255,255,.07);
+      --card2:rgba(255,255,255,.05);
+      --txt:rgba(255,255,255,.92);
+      --mut:rgba(255,255,255,.72);
+      --mut2:rgba(255,255,255,.55);
+      --br:rgba(255,255,255,.14);
+      --shadow: rgba(0,0,0,.45);
+      --radius: 24px;
+      --ok:#6ee7ff;
+      --pink:#fb7185;
+      --warn:#fbbf24;
+      --good:#34d399;
+    }
+    *{box-sizing:border-box}
+    html, body {height: 100%;}
+    body{
+      margin:0; color:var(--txt);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+                   "Hiragino Sans", "Noto Sans JP", "Meiryo", Arial, sans-serif;
+      background:
+        radial-gradient(1200px 800px at 10% 10%, rgba(110,231,255,.16), transparent 60%),
+        radial-gradient(900px 700px at 80% 25%, rgba(167,139,250,.14), transparent 55%),
+        radial-gradient(900px 700px at 45% 95%, rgba(52,211,153,.10), transparent 55%),
+        linear-gradient(180deg, var(--bg0), var(--bg1) 40%, var(--bg2));
+      overflow-x:hidden;
+    }
+    .bg{
+      position:fixed; inset:0; pointer-events:none; z-index:-2;
+      background:
+        radial-gradient(3px 3px at 12% 18%, rgba(255,255,255,.25), transparent 60%),
+        radial-gradient(2px 2px at 82% 35%, rgba(255,255,255,.22), transparent 60%),
+        radial-gradient(2px 2px at 55% 70%, rgba(255,255,255,.18), transparent 60%),
+        radial-gradient(3px 3px at 25% 82%, rgba(255,255,255,.20), transparent 60%);
+      opacity:.7;
+      filter: blur(.2px);
+      animation: drift 14s ease-in-out infinite alternate;
+    }
+    @keyframes drift{ from{transform:translateY(0)} to{transform:translateY(-22px)} }
+    .waves{
+      position:fixed; inset:-30% -20% -30% -20%;
+      z-index:-3; pointer-events:none;
+      background:
+        radial-gradient(900px 400px at 20% 30%, rgba(110,231,255,.10), transparent 60%),
+        radial-gradient(800px 380px at 85% 55%, rgba(167,139,250,.09), transparent 62%),
+        radial-gradient(700px 360px at 55% 75%, rgba(52,211,153,.06), transparent 62%);
+      animation: slowspin 40s linear infinite;
+      opacity:.8;
+      filter: blur(10px);
+    }
+    @keyframes slowspin{ from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
+
+    /* Jellyfish */
+    .jelly-swarm{position:fixed; inset:0; pointer-events:none; z-index:-1; overflow:hidden;}
+    .jelly{
+      position:absolute; width:72px; height:92px;
+      opacity:.85;
+      filter: drop-shadow(0 14px 20px rgba(0,0,0,.35));
+      animation: floatUp linear infinite;
+      transform: translateZ(0);
+    }
+    .jelly .bell{
+      width:100%; height:52px;
+      border-radius: 40px 40px 24px 24px;
+      background:
+        radial-gradient(circle at 30% 30%, rgba(255,255,255,.70), rgba(255,255,255,.20) 35%, rgba(110,231,255,.26) 70%, rgba(167,139,250,.18));
+      border: 1px solid rgba(255,255,255,.18);
+      box-shadow: 0 0 0 1px rgba(110,231,255,.06), 0 0 26px rgba(110,231,255,.10);
+      position:relative; overflow:hidden;
+    }
+    .jelly .bell:after{
+      content:"";
+      position:absolute; inset:-40% -40% auto -40%;
+      height:90px;
+      background: radial-gradient(circle at 40% 70%, rgba(110,231,255,.30), transparent 60%);
+      transform: rotate(10deg);
+      opacity:.8;
+    }
+    .jelly .tentacles{
+      position:absolute; left:50%; top:48px; transform:translateX(-50%);
+      width:90%; height:44px; display:flex; justify-content:space-between; padding:0 10px;
+    }
+    .t{
+      width:6px; height:46px; border-radius: 999px;
+      background: linear-gradient(180deg, rgba(110,231,255,.25), rgba(167,139,250,.16), transparent 90%);
+      border: 1px solid rgba(255,255,255,.08);
+      animation: wiggle 2.2s ease-in-out infinite;
+      transform-origin: top; opacity:.9;
+    }
+    .t:nth-child(2){animation-delay:.25s}
+    .t:nth-child(3){animation-delay:.5s}
+    .t:nth-child(4){animation-delay:.1s}
+    @keyframes wiggle{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(7deg)}}
+    @keyframes floatUp{from{transform:translate3d(0,120vh,0) rotate(0deg)}to{transform:translate3d(0,-30vh,0) rotate(8deg)}}
+
+    .wrap{max-width:1060px; margin:0 auto; padding:26px 16px 70px}
+    header{
+      display:flex; gap:14px; align-items:center; justify-content:space-between; flex-wrap:wrap;
+      margin-bottom:14px;
+    }
+    .brand{display:flex; gap:12px; align-items:center}
+    .logo{
+      width:48px; height:48px; border-radius:18px;
+      background:
+        radial-gradient(circle at 25% 25%, rgba(110,231,255,.95), rgba(110,231,255,.25) 45%, rgba(167,139,250,.18) 75%, rgba(255,255,255,.06));
+      border:1px solid rgba(255,255,255,.16);
+      box-shadow: 0 0 0 1px rgba(110,231,255,.10), 0 0 44px rgba(110,231,255,.18);
+      position:relative;
+    }
+    .logo:after{
+      content:""; position:absolute; right:10px; top:10px;
+      width:10px; height:10px; border-radius:50%;
+      background:rgba(255,255,255,.62); opacity:.8;
+    }
+    h1{margin:0; font-size:18px}
+    .tag{color:var(--mut); font-size:13px; margin-top:2px; line-height:1.5}
+    .pill{
+      padding:8px 10px; border-radius:999px; border:1px solid var(--br);
+      background: rgba(255,255,255,.05); color: var(--mut); font-size:12px;
+      backdrop-filter: blur(6px);
+    }
+
+    .hero{
+      padding:18px 16px;
+      border-radius: var(--radius);
+      border:1px solid rgba(255,255,255,.16);
+      background:
+        radial-gradient(700px 260px at 15% 10%, rgba(110,231,255,.20), transparent 60%),
+        radial-gradient(620px 240px at 85% 30%, rgba(167,139,250,.18), transparent 58%),
+        linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.04));
+      box-shadow: 0 12px 45px rgba(0,0,0,.35);
+      position:relative; overflow:hidden;
+      margin-bottom: 14px;
+    }
+    .hero h2{margin:0 0 6px; font-size:18px}
+    .hero p{margin:0; color:var(--mut); font-size:13px; line-height:1.65}
+    .hero .spark{
+      position:absolute; right:-30px; top:-30px;
+      width:140px; height:140px; border-radius:50%;
+      background: radial-gradient(circle at 40% 40%, rgba(110,231,255,.35), transparent 70%);
+      filter: blur(2px); opacity:.9;
+    }
+
+    main{display:grid; grid-template-columns: 1.1fr .9fr; gap:14px}
+    @media (max-width:900px){ main{grid-template-columns:1fr} }
+
+    .card{
+      border:1px solid var(--br);
+      background: linear-gradient(180deg, var(--card), var(--card2));
+      border-radius: var(--radius);
+      box-shadow: 0 14px 55px var(--shadow);
+      padding:16px;
+      position:relative;
+      overflow:hidden;
+      backdrop-filter: blur(10px);
+    }
+    .card:before{
+      content:""; position:absolute; inset:-1px;
+      background: radial-gradient(760px 220px at 10% 0%, rgba(110,231,255,.18), transparent 60%);
+      pointer-events:none; opacity:.85;
+    }
+
+    label{display:block; font-size:12px; color:var(--mut); margin:12px 0 6px}
+    input[type="text"]{
+      width:100%;
+      padding:12px 12px;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.18);
+      outline:none;
+      background: rgba(0,0,0,.22);
+      color: var(--txt);
+      font-size:14px;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,.12);
+    }
+    input[type="text"]::placeholder{color:rgba(255,255,255,.38)}
+    input[type="text"]:focus{
+      border-color: rgba(110,231,255,.42);
+      box-shadow: 0 0 0 3px rgba(110,231,255,.10);
+    }
+
+    .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:10px}
+    button, a.btn{
+      appearance:none;
+      border:1px solid rgba(255,255,255,.18);
+      background: rgba(255,255,255,.06);
+      color: var(--txt);
+      padding:10px 12px;
+      border-radius:16px;
+      font-size:14px;
+      cursor:pointer;
+      text-decoration:none;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      transition: transform .06s ease, background .2s ease, border-color .2s ease, box-shadow .2s ease;
+      user-select:none;
+      backdrop-filter: blur(8px);
+    }
+    button:hover, a.btn:hover{background: rgba(255,255,255,.10); border-color: rgba(255,255,255,.26)}
+    button:active, a.btn:active{transform: translateY(1px)}
+    .primary{
+      border-color: rgba(110,231,255,.50);
+      background:
+        radial-gradient(240px 120px at 20% 20%, rgba(110,231,255,.18), transparent 55%),
+        linear-gradient(180deg, rgba(110,231,255,.16), rgba(255,255,255,.06));
+      box-shadow: 0 0 0 1px rgba(110,231,255,.14), 0 0 30px rgba(110,231,255,.14);
+    }
+    .pink{
+      border-color: rgba(251,113,133,.40);
+      background:
+        radial-gradient(240px 120px at 20% 20%, rgba(251,113,133,.18), transparent 55%),
+        linear-gradient(180deg, rgba(251,113,133,.14), rgba(255,255,255,.06));
+      box-shadow: 0 0 0 1px rgba(251,113,133,.12), 0 0 28px rgba(251,113,133,.12);
+    }
+    .ghost{opacity:.9}
+    .status{
+      margin-top:12px; padding:12px 12px;
+      border-radius:18px;
+      border:1px dashed rgba(255,255,255,.20);
+      background: rgba(0,0,0,.18);
+      color: var(--mut);
+      font-size:13px; line-height:1.65;
+    }
+    .status strong{color:var(--txt)}
+    .ok{color:var(--ok)}
+    .warn{color:var(--warn)}
+    .mini{font-size:12px; color: var(--mut2); margin-top:8px; line-height:1.6;}
+    .mono{font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Noto Sans Mono", "Courier New", monospace; font-size:12px}
+    .kbd{
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Noto Sans Mono", "Courier New", monospace;
+      font-size: 12px; padding: 2px 6px; border-radius: 8px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      color: rgba(255,255,255,.82);
+    }
+    .chip{
+      display:inline-flex; align-items:center; gap:6px;
+      padding:6px 10px; border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      color: rgba(255,255,255,.78);
+      font-size:12px;
+    }
+
+    .results{display:grid; grid-template-columns:1fr; gap:10px; margin-top:12px}
+    .item{
+      border:1px solid rgba(255,255,255,.14);
+      border-radius: 18px;
+      background: rgba(0,0,0,.14);
+      padding: 12px;
+      display:flex;
+      gap:12px;
+      justify-content:space-between;
+      align-items:flex-start;
+    }
+    .item .meta{min-width:0}
+    .item .title{margin:0; font-size:14px; line-height:1.35}
+    .item .sub{margin:4px 0 0; color:var(--mut); font-size:12px}
+    .item .sub a{color: rgba(110,231,255,.85); text-decoration:none}
+    .item .sub a:hover{text-decoration:underline}
+    .item .actions{display:flex; gap:8px; flex-wrap:wrap; justify-content:flex-end}
+    .smallbtn{
+      padding:8px 10px;
+      border-radius: 14px;
+      font-size:13px;
+    }
+
+    .toast{
+      position: fixed; left: 50%; bottom: 18px; transform: translateX(-50%);
+      background: rgba(0,0,0,.35);
+      border:1px solid rgba(255,255,255,.16);
+      border-radius: 999px;
+      padding: 10px 12px;
+      color: rgba(255,255,255,.86);
+      font-size: 13px;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 12px 40px rgba(0,0,0,.35);
+      display:none; z-index: 60;
+    }
+    @media (prefers-reduced-motion: reduce){
+      .bg, .waves, .jelly { animation: none !important; }
+      button, a.btn { transition: none !important; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="waves"></div>
+  <div class="bg"></div>
+  <div class="jelly-swarm" id="swarm" aria-hidden="true"></div>
+
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo" aria-hidden="true"></div>
+        <div>
+          <h1>Deep Sea Rec <span class="pill">ゆるレコメンド</span></h1>
+          <div class="tag">「<strong>曲名 - アーティスト</strong>」を入れるだけ。似てる曲を探して <strong>YouTubeで聴ける</strong>リンクを出す。</div>
+        </div>
+      </div>
+      <div class="pill">共有リンク対応 / 1ページ</div>
+    </header>
+
+    <div class="hero">
+      <div class="spark"></div>
+      <h2>今日の“刺さり”を、増殖させる。</h2>
+      <p>
+        例：<span class="kbd">怪獣 - サカナクション</span> みたいに入れてね。<br/>
+        結果は「YouTubeで聴く」ボタン付き。<span class="chip">共有リンク</span>で友だちにも同じ結果を渡せる。
+      </p>
+    </div>
+
+    <main>
+      <section class="card">
+        <label for="q">検索（1行）：曲名 - アーティスト</label>
+        <input id="q" type="text" placeholder="例：夜に駆ける - YOASOBI" autocomplete="off" />
+
+        <div class="row">
+          <button class="primary" id="btnGo">似てる曲を探す</button>
+          <button class="ghost" id="btnClear">クリア</button>
+          <button class="ghost" id="btnDemo">デモ</button>
+          <button class="pink" id="btnCopyShare" style="display:none;">共有リンクをコピー</button>
+        </div>
+
+        <div id="status" class="status">
+          状態：入力して <span class="kbd">Enter</span> でもOK。
+          <div class="mini">※ “-” がない場合は、最初に見つかった区切り（「- / — / ー / /」など）を頑張って解釈する。</div>
+        </div>
+
+        <div id="results" class="results" aria-live="polite"></div>
+      </section>
+
+      <aside class="card">
+        <h3 style="margin:0 0 8px; font-size:16px;">使い方（友だち向け）</h3>
+        <ol style="margin:0; padding-left:18px; color:var(--mut); font-size:13px; line-height:1.8;">
+          <li>「曲名 - アーティスト」を入力</li>
+          <li>「似てる曲を探す」を押す</li>
+          <li>気になるやつを <strong>YouTubeで聴く</strong></li>
+          <li>良かったら「共有リンク」を送る</li>
+        </ol>
+
+        <div class="status" style="margin-top:12px;">
+          <strong>コツ：</strong><br/>
+          曲名は正式名称じゃなくてもOK。まずは気軽に投げて、刺さった候補から深掘りしよ。
+        </div>
+
+        <div class="mini" style="margin-top:10px;">
+          データ元：Last.fm（似てる曲）／リンク先：YouTube検索（無料で安定）
+        </div>
+      </aside>
+    </main>
+  </div>
+
+  <div class="toast" id="toast">コピーしたよ</div>
+
+<script>
+(() => {
+  /** =============================
+   *  CONFIG
+   *  ============================= */
+  const LASTFM_API_KEY = "PASTE_YOUR_LASTFM_API_KEY_HERE"; // ←ここだけ自分のキーに
+  const LASTFM_ENDPOINT = "https://ws.audioscrobbler.com/2.0/";
+  const DEFAULT_LIMIT = 20;
+
+  /** =============================
+   *  DOM
+   *  ============================= */
+  const q = document.getElementById("q");
+  const btnGo = document.getElementById("btnGo");
+  const btnClear = document.getElementById("btnClear");
+  const btnDemo = document.getElementById("btnDemo");
+  const btnCopyShare = document.getElementById("btnCopyShare");
+  const status = document.getElementById("status");
+  const results = document.getElementById("results");
+  const toast = document.getElementById("toast");
+
+  /** =============================
+   *  Jellyfish background
+   *  ============================= */
+  const swarm = document.getElementById('swarm');
+  const rand = (min, max) => Math.random() * (max - min) + min;
+
+  function createJelly(xPct, size){
+    const d = document.createElement('div');
+    d.className = 'jelly';
+    d.style.left = xPct + '%';
+    d.style.width = size + 'px';
+    d.style.height = Math.round(size * 1.25) + 'px';
+    const dur = rand(16, 36);
+    const delay = rand(-dur, 0);
+    d.style.animationDuration = dur + 's';
+    d.style.animationDelay = delay + 's';
+    d.style.opacity = rand(0.35, 0.95);
+
+    const bell = document.createElement('div');
+    bell.className = 'bell';
+    const tent = document.createElement('div');
+    tent.className = 'tentacles';
+    for(let i=0;i<4;i++){
+      const t = document.createElement('div');
+      t.className = 't';
+      t.style.height = Math.round(size * rand(0.45, 0.7)) + 'px';
+      t.style.opacity = rand(0.55, 0.95);
+      tent.appendChild(t);
+    }
+    d.appendChild(bell);
+    d.appendChild(tent);
+    return d;
+  }
+  function seedSwarm(){
+    const count = window.matchMedia('(max-width: 900px)').matches ? 12 : 18;
+    swarm.innerHTML = '';
+    for(let i=0;i<count;i++){
+      swarm.appendChild(createJelly(rand(3,97), rand(44,92)));
+    }
+  }
+  seedSwarm();
+  window.addEventListener('resize', seedSwarm, {passive:true});
+
+  /** =============================
+   *  Utils
+   *  ============================= */
+  function setOGUrlIfEmpty(){
+    const og = document.querySelector('meta[property="og:url"]');
+    if(og && (!og.getAttribute('content') || og.getAttribute('content') === '')){
+      og.setAttribute('content', location.origin + location.pathname);
+    }
+  }
+  setOGUrlIfEmpty();
+
+  function toastShow(msg){
+    toast.textContent = msg;
+    toast.style.display = "block";
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => toast.style.display = "none", 1600);
+  }
+
+  async function copyText(txt){
+    try{
+      await navigator.clipboard.writeText(txt);
+      toastShow("コピーしたよ");
+      return true;
+    }catch(e){
+      const ta = document.createElement("textarea");
+      ta.value = txt;
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      document.body.appendChild(ta);
+      ta.select();
+      try{
+        document.execCommand("copy");
+        document.body.removeChild(ta);
+        toastShow("コピーしたよ");
+        return true;
+      }catch(_){
+        document.body.removeChild(ta);
+        toastShow("コピー失敗（手動でコピーしてね）");
+        return false;
+      }
+    }
+  }
+
+  function esc(s){
+    return (s ?? "").toString()
+      .replaceAll("&", "&amp;")
+      .replaceAll("<", "&lt;")
+      .replaceAll(">", "&gt;")
+      .replaceAll('"', "&quot;")
+      .replaceAll("'", "&#039;");
+  }
+
+  // "曲名 - アーティスト" をゆるくパース
+  function parseInput(raw){
+    const s = (raw || "").trim();
+    if(!s) return null;
+
+    // 優先順： " - " / "—" / "–" / "ー" / "/" / "／"
+    const seps = [" - ", " — ", " – ", " —", "–", "—", "-", "ー", "/", "／"];
+    for(const sep of seps){
+      const idx = s.indexOf(sep);
+      if(idx > 0){
+        const left = s.slice(0, idx).trim();
+        const right = s.slice(idx + sep.length).trim();
+        if(left && right) return { track: left, artist: right };
+      }
+    }
+
+    // パースできない場合：曲名だけとして扱う（artistは空）
+    return { track: s, artist: "" };
+  }
+
+  function youtubeSearchUrl(track, artist){
+    const query = encodeURIComponent(`${track} ${artist}`.trim());
+    return `https://www.youtube.com/results?search_query=${query}`;
+  }
+
+  function shareUrlFrom(track, artist){
+    const p = new URLSearchParams();
+    p.set("track", track);
+    if(artist) p.set("artist", artist);
+    return `${location.origin}${location.pathname}?${p.toString()}`;
+  }
+
+  function setBusy(isBusy){
+    btnGo.disabled = isBusy;
+    btnGo.textContent = isBusy ? "検索中…" : "似てる曲を探す";
+  }
+
+  function showError(msg){
+    status.innerHTML = `<span style="color:var(--warn)"><strong>エラー：</strong>${esc(msg)}</span>`;
+  }
+
+  function renderResults(seed, list){
+    const {track, artist} = seed;
+    results.innerHTML = "";
+
+    if(!list.length){
+      status.innerHTML = `「<strong>${esc(track)}</strong>${artist ? " - " + esc(artist) : ""}」に近い候補が見つからなかったかも。別の表記で試してみて。`;
+      btnCopyShare.style.display = "none";
+      return;
+    }
+
+    status.innerHTML = `
+      入力：<strong>${esc(track)}</strong>${artist ? " - " + esc(artist) : ""}<br/>
+      <span class="ok">似てる候補：${list.length}件</span>（気になるのをYouTubeでどうぞ）
+    `;
+
+    btnCopyShare.style.display = "inline-flex";
+    btnCopyShare.onclick = () => {
+      const url = shareUrlFrom(track, artist);
+      copyText(url);
+    };
+
+    const frag = document.createDocumentFragment();
+    list.forEach((item, i) => {
+      const t = item.name || "";
+      const a = (item.artist && (item.artist.name || item.artist)) || "";
+      const lastfmUrl = item.url || "";
+
+      const yurl = youtubeSearchUrl(t, a);
+      const shareText = `${t} - ${a}`.trim();
+
+      const div = document.createElement("div");
+      div.className = "item";
+      div.innerHTML = `
+        <div class="meta">
+          <p class="title">${i+1}. ${esc(t)}</p>
+          <p class="sub">
+            ${esc(a)}
+            ${lastfmUrl ? ` · <a href="${esc(lastfmUrl)}" target="_blank" rel="noopener">Last.fm</a>` : ""}
+          </p>
+          <div class="mini">
+            <span class="chip">YouTube</span>
+            <span class="mono">${esc(shareText)}</span>
+          </div>
+        </div>
+        <div class="actions">
+          <a class="btn smallbtn primary" href="${esc(yurl)}" target="_blank" rel="noopener">YouTubeで聴く</a>
+          <button class="btn smallbtn pink" data-copy="${esc(shareText)}">コピー</button>
+        </div>
+      `;
+      frag.appendChild(div);
+    });
+
+    results.appendChild(frag);
+
+    // Copy buttons
+    results.querySelectorAll("button[data-copy]").forEach(btn => {
+      btn.addEventListener("click", () => copyText(btn.getAttribute("data-copy") || ""));
+    });
+  }
+
+  /** =============================
+   *  Last.fm API
+   *  ============================= */
+  async function fetchSimilarTracks(track, artist, limit){
+    const params = new URLSearchParams();
+    params.set("method", "track.getsimilar");
+    params.set("api_key", LASTFM_API_KEY);
+    params.set("format", "json");
+    params.set("autocorrect", "1");
+    params.set("limit", String(limit || DEFAULT_LIMIT));
+    params.set("track", track);
+    if(artist) params.set("artist", artist);
+
+    const url = `${LASTFM_ENDPOINT}?${params.toString()}`;
+
+    const res = await fetch(url);
+    const data = await res.json().catch(() => ({}));
+
+    if(!res.ok){
+      const msg = data?.message || `HTTP ${res.status}`;
+      throw new Error(msg);
+    }
+    if(data?.error){
+      throw new Error(data?.message || "Last.fm API error");
+    }
+
+    // Structure: { similartracks: { track: [...] } }
+    const list = data?.similartracks?.track;
+    if(!list) return [];
+
+    // sometimes it's a single object
+    return Array.isArray(list) ? list : [list];
+  }
+
+  /** =============================
+   *  Main action
+   *  ============================= */
+  async function runSearch(raw){
+    if(LASTFM_API_KEY === "PASTE_YOUR_LASTFM_API_KEY_HERE"){
+      showError("Last.fmのAPIキーが未設定です。index.html内の LASTFM_API_KEY を自分のキーに置き換えてね。");
+      return;
+    }
+
+    const parsed = parseInput(raw);
+    if(!parsed){
+      showError("入力が空です。「曲名 - アーティスト」で入れてみて。");
+      return;
+    }
+
+    const { track, artist } = parsed;
+
+    // update URL for share
+    const url = new URL(location.href);
+    url.searchParams.set("track", track);
+    if(artist) url.searchParams.set("artist", artist);
+    else url.searchParams.delete("artist");
+    history.replaceState(null, "", url.toString());
+
+    setBusy(true);
+    results.innerHTML = "";
+    status.innerHTML = `検索中：<strong>${esc(track)}</strong>${artist ? " - " + esc(artist) : ""} …`;
+
+    try{
+      const list = await fetchSimilarTracks(track, artist, DEFAULT_LIMIT);
+      renderResults({track, artist}, list);
+    }catch(e){
+      showError(e?.message || "検索に失敗しました");
+      btnCopyShare.style.display = "none";
+    }finally{
+      setBusy(false);
+    }
+  }
+
+  /** =============================
+   *  Events
+   *  ============================= */
+  btnGo.addEventListener("click", () => runSearch(q.value));
+  q.addEventListener("keydown", (e) => {
+    if(e.key === "Enter") runSearch(q.value);
+  });
+  btnClear.addEventListener("click", () => {
+    q.value = "";
+    results.innerHTML = "";
+    btnCopyShare.style.display = "none";
+    status.innerHTML = `状態：入力して <span class="kbd">Enter</span> でもOK。`;
+    const url = new URL(location.href);
+    url.searchParams.delete("track");
+    url.searchParams.delete("artist");
+    history.replaceState(null, "", url.toString());
+    q.focus();
+  });
+  btnDemo.addEventListener("click", () => {
+    q.value = "怪獣 - サカナクション";
+    runSearch(q.value);
+  });
+
+  // Prefill from URL
+  (() => {
+    const params = new URLSearchParams(location.search);
+    const track = params.get("track");
+    const artist = params.get("artist") || "";
+    if(track){
+      q.value = artist ? `${track} - ${artist}` : track;
+      runSearch(q.value);
+    }
+  })();
+})();
+</script>
+</body>
+</html>
