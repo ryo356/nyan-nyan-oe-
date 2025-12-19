@@ -3,12 +3,12 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
-  <title>似てる曲さがし｜Deep Sea Rec 🪼</title>
-  <meta name="description" content="「曲名 - アーティスト」を入れるだけで、似てる曲をゆるレコメンド。YouTubeで聴けるリンク付き。" />
+  <title>Auralink｜Find Similar Songs</title>
+  <meta name="description" content="曲名とアーティスト名を入れるだけ。似てる曲を見つけてYouTubeで聴けるリンクを出す。" />
 
   <!-- OGP -->
-  <meta property="og:title" content="似てる曲さがし｜Deep Sea Rec 🪼" />
-  <meta property="og:description" content="「曲名 - アーティスト」を入れるだけ。似てる曲をゆるレコメンドしてYouTubeで聴ける。" />
+  <meta property="og:title" content="Auralink｜Find Similar Songs" />
+  <meta property="og:description" content="曲名とアーティスト名を入れるだけ。似てる曲を見つけてYouTubeで聴けるリンクを出す。" />
   <meta property="og:type" content="website" />
   <meta property="og:url" content="" />
 
@@ -130,13 +130,8 @@
       width:10px; height:10px; border-radius:50%;
       background:rgba(255,255,255,.62); opacity:.8;
     }
-    h1{margin:0; font-size:18px}
+    h1{margin:0; font-size:18px; letter-spacing:.2px}
     .tag{color:var(--mut); font-size:13px; margin-top:2px; line-height:1.5}
-    .pill{
-      padding:8px 10px; border-radius:999px; border:1px solid var(--br);
-      background: rgba(255,255,255,.05); color: var(--mut); font-size:12px;
-      backdrop-filter: blur(6px);
-    }
 
     .hero{
       padding:18px 16px;
@@ -164,7 +159,7 @@
 
     .card{
       border:1px solid var(--br);
-      background: linear-gradient(180deg, var(--card), var(--card2));
+      background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.05));
       border-radius: var(--radius);
       box-shadow: 0 14px 55px var(--shadow);
       padding:16px;
@@ -196,7 +191,10 @@
       box-shadow: 0 0 0 3px rgba(110,231,255,.10);
     }
 
-    .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:10px}
+    .grid2{display:grid; grid-template-columns:1fr 1fr; gap:10px}
+    @media (max-width:560px){ .grid2{grid-template-columns:1fr} }
+
+    .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center; margin-top:12px}
     button, a.btn{
       appearance:none;
       border:1px solid rgba(255,255,255,.18);
@@ -231,6 +229,7 @@
       box-shadow: 0 0 0 1px rgba(251,113,133,.12), 0 0 28px rgba(251,113,133,.12);
     }
     .ghost{opacity:.9}
+
     .status{
       margin-top:12px; padding:12px 12px;
       border-radius:18px;
@@ -239,7 +238,6 @@
       color: var(--mut);
       font-size:13px; line-height:1.65;
     }
-    .status strong{color:var(--txt)}
     .ok{color:var(--ok)}
     .warn{color:var(--warn)}
     .mini{font-size:12px; color: var(--mut2); margin-top:8px; line-height:1.6;}
@@ -295,6 +293,7 @@
       box-shadow: 0 12px 40px rgba(0,0,0,.35);
       display:none; z-index: 60;
     }
+
     @media (prefers-reduced-motion: reduce){
       .bg, .waves, .jelly { animation: none !important; }
       button, a.btn { transition: none !important; }
@@ -312,26 +311,33 @@
       <div class="brand">
         <div class="logo" aria-hidden="true"></div>
         <div>
-          <h1>Deep Sea Rec <span class="pill">ゆるレコメンド</span></h1>
-          <div class="tag">「<strong>曲名 - アーティスト</strong>」を入れるだけ。似てる曲を探して <strong>YouTubeで聴ける</strong>リンクを出す。</div>
+          <h1>Auralink</h1>
+          <div class="tag">Find similar songs in seconds — then jump straight to YouTube.</div>
         </div>
       </div>
-      <div class="pill">共有リンク対応 / 1ページ</div>
     </header>
 
     <div class="hero">
       <div class="spark"></div>
-      <h2>今日の“刺さり”を、増殖させる。</h2>
+      <h2>同じ“刺さり”を、もう一段深く。</h2>
       <p>
-        例：<span class="kbd">怪獣 - サカナクション</span> みたいに入れてね。<br/>
-        結果は「YouTubeで聴く」ボタン付き。<span class="chip">共有リンク</span>で友だちにも同じ結果を渡せる。
+        <span class="chip">曲名</span>と<span class="chip">アーティスト</span>を入れて検索。<br/>
+        結果は <strong>YouTubeで聴ける</strong> ボタン付き。共有リンクも作れる。
       </p>
     </div>
 
     <main>
       <section class="card">
-        <label for="q">検索（1行）：曲名 - アーティスト</label>
-        <input id="q" type="text" placeholder="例：夜に駆ける - YOASOBI" autocomplete="off" />
+        <div class="grid2">
+          <div>
+            <label for="track">曲名</label>
+            <input id="track" type="text" placeholder="例：怪獣" autocomplete="off" />
+          </div>
+          <div>
+            <label for="artist">アーティスト名</label>
+            <input id="artist" type="text" placeholder="例：サカナクション" autocomplete="off" />
+          </div>
+        </div>
 
         <div class="row">
           <button class="primary" id="btnGo">似てる曲を探す</button>
@@ -341,8 +347,7 @@
         </div>
 
         <div id="status" class="status">
-          状態：入力して <span class="kbd">Enter</span> でもOK。
-          <div class="mini">※ “-” がない場合は、最初に見つかった区切り（「- / — / ー / /」など）を頑張って解釈する。</div>
+          状態：曲名を入れて <span class="kbd">Enter</span> でもOK（アーティストは任意だけど、入れると精度が上がる）。
         </div>
 
         <div id="results" class="results" aria-live="polite"></div>
@@ -351,19 +356,15 @@
       <aside class="card">
         <h3 style="margin:0 0 8px; font-size:16px;">使い方（友だち向け）</h3>
         <ol style="margin:0; padding-left:18px; color:var(--mut); font-size:13px; line-height:1.8;">
-          <li>「曲名 - アーティスト」を入力</li>
+          <li>曲名とアーティスト名を入力</li>
           <li>「似てる曲を探す」を押す</li>
-          <li>気になるやつを <strong>YouTubeで聴く</strong></li>
+          <li>気になる曲をYouTubeで聴く</li>
           <li>良かったら「共有リンク」を送る</li>
         </ol>
 
         <div class="status" style="margin-top:12px;">
           <strong>コツ：</strong><br/>
-          曲名は正式名称じゃなくてもOK。まずは気軽に投げて、刺さった候補から深掘りしよ。
-        </div>
-
-        <div class="mini" style="margin-top:10px;">
-          データ元：Last.fm（似てる曲）／リンク先：YouTube検索（無料で安定）
+          曲名だけでも動くけど、アーティストを入れると“似てる”が刺さりやすい。
         </div>
       </aside>
     </main>
@@ -376,14 +377,15 @@
   /** =============================
    *  CONFIG
    *  ============================= */
-  const LASTFM_API_KEY = "e6dbf2825d8b4451462ed12a893e9399";
+  const LASTFM_API_KEY = "e7eae0e09606857ae0e7228f9bf09847";
   const LASTFM_ENDPOINT = "https://ws.audioscrobbler.com/2.0/";
   const DEFAULT_LIMIT = 20;
 
   /** =============================
    *  DOM
    *  ============================= */
-  const q = document.getElementById("q");
+  const elTrack = document.getElementById("track");
+  const elArtist = document.getElementById("artist");
   const btnGo = document.getElementById("btnGo");
   const btnClear = document.getElementById("btnClear");
   const btnDemo = document.getElementById("btnDemo");
@@ -487,26 +489,6 @@
       .replaceAll("'", "&#039;");
   }
 
-  // "曲名 - アーティスト" をゆるくパース
-  function parseInput(raw){
-    const s = (raw || "").trim();
-    if(!s) return null;
-
-    // 優先順： " - " / "—" / "–" / "ー" / "/" / "／"
-    const seps = [" - ", " — ", " – ", " —", "–", "—", "-", "ー", "/", "／"];
-    for(const sep of seps){
-      const idx = s.indexOf(sep);
-      if(idx > 0){
-        const left = s.slice(0, idx).trim();
-        const right = s.slice(idx + sep.length).trim();
-        if(left && right) return { track: left, artist: right };
-      }
-    }
-
-    // パースできない場合：曲名だけとして扱う（artistは空）
-    return { track: s, artist: "" };
-  }
-
   function youtubeSearchUrl(track, artist){
     const query = encodeURIComponent(`${track} ${artist}`.trim());
     return `https://www.youtube.com/results?search_query=${query}`;
@@ -525,7 +507,7 @@
   }
 
   function showError(msg){
-    status.innerHTML = `<span style="color:var(--warn)"><strong>エラー：</strong>${esc(msg)}</span>`;
+    status.innerHTML = `<span class="warn"><strong>エラー：</strong>${esc(msg)}</span>`;
   }
 
   function renderResults(seed, list){
@@ -554,9 +536,8 @@
       const t = item.name || "";
       const a = (item.artist && (item.artist.name || item.artist)) || "";
       const lastfmUrl = item.url || "";
-
       const yurl = youtubeSearchUrl(t, a);
-      const shareText = `${t} - ${a}`.trim();
+      const copyLine = `${t} - ${a}`.trim();
 
       const div = document.createElement("div");
       div.className = "item";
@@ -569,12 +550,12 @@
           </p>
           <div class="mini">
             <span class="chip">YouTube</span>
-            <span class="mono">${esc(shareText)}</span>
+            <span class="mono">${esc(copyLine)}</span>
           </div>
         </div>
         <div class="actions">
           <a class="btn smallbtn primary" href="${esc(yurl)}" target="_blank" rel="noopener">YouTubeで聴く</a>
-          <button class="btn smallbtn pink" data-copy="${esc(shareText)}">コピー</button>
+          <button class="btn smallbtn pink" data-copy="${esc(copyLine)}">コピー</button>
         </div>
       `;
       frag.appendChild(div);
@@ -582,7 +563,6 @@
 
     results.appendChild(frag);
 
-    // Copy buttons
     results.querySelectorAll("button[data-copy]").forEach(btn => {
       btn.addEventListener("click", () => copyText(btn.getAttribute("data-copy") || ""));
     });
@@ -614,30 +594,28 @@
       throw new Error(data?.message || "Last.fm API error");
     }
 
-    // Structure: { similartracks: { track: [...] } }
     const list = data?.similartracks?.track;
     if(!list) return [];
-
-    // sometimes it's a single object
     return Array.isArray(list) ? list : [list];
   }
 
   /** =============================
    *  Main action
    *  ============================= */
-  async function runSearch(raw){
+  async function runSearch(){
     if(LASTFM_API_KEY === "PASTE_YOUR_LASTFM_API_KEY_HERE"){
       showError("Last.fmのAPIキーが未設定です。index.html内の LASTFM_API_KEY を自分のキーに置き換えてね。");
       return;
     }
 
-    const parsed = parseInput(raw);
-    if(!parsed){
-      showError("入力が空です。「曲名 - アーティスト」で入れてみて。");
+    const track = (elTrack.value || "").trim();
+    const artist = (elArtist.value || "").trim();
+
+    if(!track){
+      showError("曲名が空です。まず曲名を入れてね。");
+      elTrack.focus();
       return;
     }
-
-    const { track, artist } = parsed;
 
     // update URL for share
     const url = new URL(location.href);
@@ -664,34 +642,40 @@
   /** =============================
    *  Events
    *  ============================= */
-  btnGo.addEventListener("click", () => runSearch(q.value));
-  q.addEventListener("keydown", (e) => {
-    if(e.key === "Enter") runSearch(q.value);
-  });
+  btnGo.addEventListener("click", runSearch);
+
+  // Enter: 曲名でEnter→検索 / アーティストでEnter→検索
+  elTrack.addEventListener("keydown", (e)=>{ if(e.key === "Enter") runSearch(); });
+  elArtist.addEventListener("keydown", (e)=>{ if(e.key === "Enter") runSearch(); });
+
   btnClear.addEventListener("click", () => {
-    q.value = "";
+    elTrack.value = "";
+    elArtist.value = "";
     results.innerHTML = "";
     btnCopyShare.style.display = "none";
-    status.innerHTML = `状態：入力して <span class="kbd">Enter</span> でもOK。`;
+    status.innerHTML = `状態：曲名を入れて <span class="kbd">Enter</span> でもOK（アーティストは任意だけど、入れると精度が上がる）。`;
     const url = new URL(location.href);
     url.searchParams.delete("track");
     url.searchParams.delete("artist");
     history.replaceState(null, "", url.toString());
-    q.focus();
+    elTrack.focus();
   });
+
   btnDemo.addEventListener("click", () => {
-    q.value = "怪獣 - サカナクション";
-    runSearch(q.value);
+    elTrack.value = "怪獣";
+    elArtist.value = "サカナクション";
+    runSearch();
   });
 
   // Prefill from URL
   (() => {
     const params = new URLSearchParams(location.search);
-    const track = params.get("track");
-    const artist = params.get("artist") || "";
+    const track = (params.get("track") || "").trim();
+    const artist = (params.get("artist") || "").trim();
     if(track){
-      q.value = artist ? `${track} - ${artist}` : track;
-      runSearch(q.value);
+      elTrack.value = track;
+      elArtist.value = artist;
+      runSearch();
     }
   })();
 })();
